@@ -319,12 +319,18 @@ def _gsub_auto(n, w, auto):
                  positions do not move. A rule consumes its signs, so the
                  next rule is tried after them (rule A4). S right after C
                  starts nothing (rule A5).
-     3b. shape   the signs that no entry took (no inner slot or implied
-                 control next to them) and that are half-block (rule A7):
-                 a run of them right after a free lower sign has its slots
-                 kept; otherwise they become blocks two by two, the slot
-                 between the two a vertical joiner (rule A8); a block does
-                 not start right after C (rule A9).
+     3b. shape   left to right over the signs that no entry took (no
+                 inner slot or implied control next to them), a sign stacks
+                 with what comes first (rule A8): a half-block sign with a
+                 half-block sign after it, or with a below sign after it
+                 if the two cells are at most 12 units high together; an
+                 above sign with a half-block sign after it, under the same
+                 limit. The slot between the two becomes a vertical
+                 joiner. One rule per height of the first sign names the
+                 second signs low enough for it. A rule consumes both
+                 signs, and a sign is free on its left only after a slot
+                 or a word start, so the next block starts after them; a
+                 block does not start right after C (rule A9).
      4. release  right to left, an implied control before the S that is
                  right before C, and every implied control of the same
                  block before it, becomes an empty glyph (rule A5).
@@ -416,23 +422,36 @@ def _gsub_auto(n, w, auto):
 
     # 3b. shape (rules A7 to A9), over the signs no entry took: theirs are
     # the signs with no inner slot or implied control on either side. A
-    # sign is free on its left after a slot, a word start or a control.
+    # sign is free on its left after a slot or a word start, on its right
+    # before a slot, a word end or a control; one right after a control
+    # starts no block (rule A9)
     signs_table = n.signs
+    height = {c: signs_table[c].cell[1] for c in signs}
     half = [c for c in signs if L.half_block(c, signs_table)]
-    lower = [c for c in signs if L.lower(c, signs_table)]
+    above = [c for c in signs if L.above(c, signs_table)]
+    below = [c for c in signs if L.below(c, signs_table)]
     half_cls = w.define("A_HALF", [n.lone(c) for c in half])
-    lower_cls = w.define("A_LOWER", [n.lone(c) for c in lower])
     vj = f"auto_to_{control_name(L.VERTICAL_JOINER)}"
-    w.lookup("auto_to_kept", [f"sub {auto.slot} by {auto.kept}"])
-    free_left = f"[{auto.slot} {auto.start} {ctrl}]"
     free_right = f"[{auto.slot} {auto.end} {ctrl}]"
-    start_left = f"[{auto.slot} {auto.start}]"  # rule A9: not after a control
-    rules = [  # a run right after a free lower sign stays as it is: its slots are kept
-        f"sub {free_left} {lower_cls} {auto.slot} {half_cls}' {auto.slot}' lookup auto_to_kept {half_cls}",
-        f"sub {auto.kept} {half_cls}' {auto.slot}' lookup auto_to_kept {half_cls}",
-        "subtable",  # else two, the first above the second
-        f"sub {start_left} {half_cls}' {auto.slot}' lookup {vj} {half_cls}' {free_right}",
-    ]
+    start_left = f"[{auto.slot} {auto.start}]"
+
+    def block(first, second):
+        return f"sub {start_left} {first}' {auto.slot}' lookup {vj} {second}' {free_right}"
+
+    def by_height(name, members):  # first signs: [(height, class)]
+        heights = sorted({height[c] for c in members})
+        return [(h, w.define(f"A_{name}_{h}", [n.lone(c) for c in members if height[c] == h])) for h in heights]
+
+    def up_to(name, members, most):  # second signs at most `most` units high, or None
+        found = [n.lone(c) for c in members if height[c] <= most]
+        return w.define(f"A_{name}_TO_{most}", found) if found else None
+
+    rules = [block(half_cls, half_cls)]  # two half-block signs, the first above the second
+    for name, first, second, members in (("HALF", half, "BELOW", below), ("ABOVE", above, "HALF", half)):
+        for h, first_cls in by_height(name, first):
+            second_cls = up_to(second, members, L.HEIGHT_LIMIT - h)
+            if second_cls:
+                rules.append(block(first_cls, second_cls))
     w.lookup("auto_shape", rules)
     lookups.append("auto_shape")
 

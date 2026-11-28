@@ -729,18 +729,20 @@ def test_automatic(shaper):
     for words in range(300):  # running text: entries without spaces
         texts.append([c for _ in range(rng.randint(2, 6)) for c in rng.choice(entries)])
     # the shape rule (A7 to A9): plain text rich in half-block signs, next to
-    # lower and tall signs, list words, spaces, ZWNJ and controls
+    # above and below signs, other low and tall signs, list words, spaces,
+    # ZWNJ and controls
     half = [c for c in signs if L.half_block(c, SIGNS)]
-    lower = [c for c in signs if L.lower(c, SIGNS)]
+    listed = [c for c in signs if L.above(c, SIGNS) or L.below(c, SIGNS)]
+    low = [c for c in signs if SIGNS[c].cell[1] < L.HEIGHT_LIMIT and c not in half and c not in listed]
     tall = [c for c in signs if SIGNS[c].cell[1] >= L.HEIGHT_LIMIT]
     shape_rng = random.Random(23)
     for _ in range(2000):
         text = []
         for _ in range(shape_rng.randint(2, 12)):
             r = shape_rng.random()
-            text.append(shape_rng.choice(half) if r < 0.6 else shape_rng.choice(lower) if r < 0.72
-                        else shape_rng.choice(tall) if r < 0.8 else shape_rng.choice(known) if r < 0.9
-                        else shape_rng.choice(separators))
+            text.append(shape_rng.choice(half) if r < 0.5 else shape_rng.choice(listed) if r < 0.65
+                        else shape_rng.choice(low) if r < 0.72 else shape_rng.choice(tall) if r < 0.8
+                        else shape_rng.choice(known) if r < 0.9 else shape_rng.choice(separators))
         texts.append(text)
     count, failed = compare_all(shaper, texts)
     stacked = sum(c.stacked for text in texts[:len(entries)] for c in L.layout(text, SIGNS, TABLE))
@@ -760,7 +762,15 @@ def test_automatic(shaper):
               # and the single stroke, by name (the owner, 2026-11-28)
               ("D21-Z1", "D21:Z1"), ("Z1-N35", "Z1:N35"), ("X1-Z1", "X1:Z1"), ("Z1-N35-D21", "Z1:N35-D21"),
               # words of the list typed together (rule A2): the owner's nfr ꜥnḫ
-              ("F35-I9-D21-S34-N35-Aa1", "F35-I9:D21-S34-N35:Aa1"))
+              ("F35-I9-D21-S34-N35-Aa1", "F35-I9:D21-S34-N35:Aa1"),
+              # a sign stacks with what comes first (above.txt, below.txt; the
+              # owner, 2026-11-28): n over the pot then n, the pot over n then
+              # t, the pot over r then n, x over n, n over x then n
+              ("N35-W24-N35", "N35:W24-N35"), ("W24-N35-X1", "W24:N35-X1"), ("W24-D21-N35", "W24:D21-N35"),
+              ("Aa1-N35", "Aa1:N35"), ("N35-Aa1-N35", "N35:Aa1-N35"), ("X1-W24", "X1:W24"),
+              ("W24-O34-I9-N37", "W24:O34-I9:N37"), ("N35-G37", "N35:G37"), ("V6-N35", "V6:N35"),
+              # a sign on no list between half-block signs: h, Z7, then h over h
+              ("O34-Z7-I9-N37", "O34-Z7-I9:N37"))
     for plain, explicit in golden:
         found = [(g[0], g[2], g[3]) for g in shaper.shape(encode(plain)) if shaper.drawn(g[0])]
         reference = [(g[0], g[2], g[3]) for g in shaper.shape(encode(explicit)) if shaper.drawn(g[0])]
@@ -770,9 +780,12 @@ def test_automatic(shaper):
                  encode('O34<200C>I9'), encode('O34" "I9'), encode('A1-O34<200C>I9')):
         drawn = [g[0] for g in shaper.shape(text) if shaper.drawn(g[0])]
         check(all(g in shaper.lone for g in drawn[-2:]), f"{label(text)}: ZWNJ or space joined {drawn}")
-    # pairs that do not stack by shape: narrow low, low and tall, tall and
-    # wide, a run right after a lower sign, number signs (the owner, 2026-11-28)
-    for plain in ("X1-W24", "D21-A1", "G43-G43", "W24-N35-D21", "W24-O34-I9-N37", "V1I-V20I", "V20I-Z16H"):
+    # pairs that do not stack by shape: low and tall, tall and wide, two
+    # signs on no list, number signs (the owner, 2026-11-28), an above sign
+    # over an above sign, a below sign over a half-block sign, two cells
+    # higher than the quadrat (G37 under r, V6 over r)
+    for plain in ("D21-A1", "G43-G43", "Z7-W22", "V1I-V20I", "V20I-Z16H", "Aa1-N29", "O1-N35",
+                  "D21-G37", "V6-D21"):
         drawn = [g[0] for g in shaper.shape(encode(plain)) if shaper.drawn(g[0])]
         check(len(drawn) == len(encode(plain)) and all(g in shaper.lone for g in drawn), f"{plain}: stacked {drawn}")
     # the feature switched off: no automatic stacking at all

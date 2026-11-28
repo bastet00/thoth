@@ -861,9 +861,10 @@ def _inserted(start, end, run, signs):
 # A6. Every arrangement in the table is a group the layout stacks (rule 9
 #     never applies to it), so the automatic pass never draws a control box.
 #
-# Then a rule by two sign lists (the owner, 2026-11-25: two low, wide signs
-# in a row share one block, one above the other; 2026-11-28: the lists, not
-# a measurement of the outlines, are the rule), for the signs no entry took:
+# Then a rule by three sign lists (the owner, 2026-11-25: two low, wide
+# signs in a row share one block, one above the other; 2026-11-28: the
+# lists, not a measurement of the outlines, are the rule, and a sign stacks
+# with what comes first), for the signs no entry took:
 #
 # A7. A half-block sign is a sign listed in half_block.txt (next to this
 #     file, one Gardiner code per line; HALF_BLOCK). The list was first
@@ -879,24 +880,30 @@ def _inserted(start, end, run, signs):
 #     are not, as numbers are written side by side, the higher value first,
 #     not stacked. Later changes are the owner's, by hand, dated in the
 #     list. Blanks and lost signs are not hieroglyphs and are never in it.
-# A8. After the table (A4), the half-block signs of a stretch that no entry
-#     took and that stand in a row form runs. A run right after a lower
-#     sign that is not taken stays as it is: that sign may stand above the
-#     first of the run (as p above n). The lower signs are those listed in
-#     lower.txt (LOWER), first derived from the shape too: every sign whose
-#     cell is lower than the quadrat (under 12 units), blanks and lost
-#     signs included, that is not half-block. Any other run is cut two by
-#     two from its start into blocks, the first sign above the second; a
-#     sign left over at its end stays alone. So three in a row are a block
-#     of two and a lone sign, four are two blocks; a sign doubled is a
-#     block like any other pair, a sign tripled a block and a lone sign.
+# A8. After the table (A4), the signs of a stretch that no entry took (the
+#     free signs) are read from its start, and a sign stacks with what
+#     comes first. A half-block sign takes the next sign if that is
+#     half-block, or if it is a below sign and the two cells (rule 2) are at
+#     most HEIGHT_LIMIT (12 units, the quadrat) high together; an above
+#     sign takes the next sign if that is half-block and the two cells are
+#     at most 12 units high together. The next sign must be free too. The
+#     two are a block, the first sign above the second, and the reading
+#     goes on after it; every other sign stays alone and the reading goes
+#     on at the next sign. The above and below signs are those listed in
+#     above.txt (ABOVE) and below.txt (BELOW), the owner's choice sign by
+#     sign; a sign may be in both. So three half-block signs in a row are a
+#     block of two and a lone sign, four are two blocks; a sign doubled is
+#     a block like any other pair, a sign tripled a block and a lone sign;
+#     n, the pot, n are n above the pot and n; the pot, n, t are the pot
+#     above n and t; a sign on no list keeps the half-block signs on either
+#     side of it apart from it.
 # A9. Rule A5 holds for these blocks too: a sign right after a control
 #     starts no block (the next one may), and a block that reaches the sign
-#     right before a control is not formed. Any two half-block signs fit a
-#     block at full size (level 0; the tests check every listed pair), so a
-#     block of two is always stacked (rule A6), and its geometry is that of
-#     any group (rules 3 to 8): each sign takes half of the block. The two
-#     lists have no sign in common.
+#     right before a control is not formed. Every pair that rule A8 allows
+#     fits a block at full size (level 0; the tests check every listed
+#     pair), so a block of two is always stacked (rule A6), and its
+#     geometry is that of any group (rules 3 to 8). The above and below
+#     lists have no sign in common with the half-block list.
 #
 # Why these choices (measured on dictionary words typed plainly, a check
 # that is not part of the font; the numbers are those of the shape that
@@ -905,29 +912,37 @@ def _inserted(start, end, run, signs):
 # written one above the other about three times in four; a width limit of
 # 16 to 26 half units, or a height limit of 5 units, gives no better
 # precision and fewer stacks. The width limit was 14 half units (half the
-# quadrat) until the owner, 2026-11-28, lowered it to 13: t above n, t above r, the two strokes above r, n, d or ꜥ above
-# t are correct stacks, and where the words differ they group three signs.
-# On 7,902 spellings that takes the stacks from 1,909 (79.2 % exact) to
-# 3,193 (73.0 %, 820 more exact ones) and loses no correct stack; the new
-# differences are mostly a pair inside a group of three. The owner,
-# 2026-11-28, added g (W11) and p (Q3) by name: p above n or t, g above r
-# and d above g are usual stacks; with them 3,680 stacks, 2,673 exact
-# (72.6 %, 341 more), and of the 434 pairs with p or g 307 are exact (71 %),
-# the rest mostly pt that the words write as one group of three. The
-# owner, 2026-11-28, then added the single stroke (Z1) by name: 4,475
-# stacks, 2,850 exact (63.7 %), and the wrong stacks across two blocks
-# from 420 to 938. Of the 715 pairs with the stroke 149 are as the words
-# have them; the words often write r and the stroke side by side, or the
-# stroke closing the sign before. The owner chose it with these numbers.
-# The number signs are left out by name (the owner, 2026-11-28); that
-# changes nothing on the words. The owner, 2026-11-28, then made the two
-# lists the rule, so that a sign counts by a decision written down, not by
-# a measurement that a redrawn outline could change.
-# Leaving a run after a lower sign apart takes away most of the wrong
-# stacks across two blocks (a small sign over the first sign of the run)
-# for a sixth of the stacks. Three in a row are a pair and a lone sign
-# about twice as often as a stack of three; a stack of three of the same
-# sign is rare and would cost a rule per sign.
+# quadrat) until the owner, 2026-11-28, lowered it to 13: t above n, t
+# above r, the two strokes above r, n, d or ꜥ above t are correct stacks,
+# and where the words differ they group three signs. On 7,902 spellings
+# that takes the stacks from 1,909 (79.2 % exact) to 3,193 (73.0 %, 820
+# more exact ones) and loses no correct stack; the new differences are
+# mostly a pair inside a group of three. The owner, 2026-11-28, added g
+# (W11) and p (Q3) by name: p above n or t, g above r and d above g are
+# usual stacks; with them 3,680 stacks, 2,673 exact (72.6 %, 341 more),
+# and of the 434 pairs with p or g 307 are exact (71 %), the rest mostly
+# pt that the words write as one group of three. The owner, 2026-11-28,
+# then added the single stroke (Z1) by name: 4,475 stacks, 2,850 exact
+# (63.7 %), and the wrong stacks across two blocks from 420 to 938. Of the
+# 715 pairs with the stroke 149 are as the words have them; the words
+# often write r and the stroke side by side, or the stroke closing the
+# sign before. The owner chose it with these numbers. The number signs
+# are left out by name (the owner, 2026-11-28); that changes nothing on
+# the words. The owner, 2026-11-28, then made the lists the rule, so that
+# a sign counts by a decision written down, not by a measurement that a
+# redrawn outline could change.
+# The owner, 2026-11-28, then gave the rule "stack with what comes first"
+# from his reference spellings: n above the pot after ḥ; š above the pot;
+# the pot above n, then t. It replaces a caution (a run of half-block
+# signs right after a lower sign stayed apart, as that sign might stand
+# above the first of the run) and pairs the low signs that the words most
+# often write above or below a half-block sign with it (the two lists, the
+# pot added by the owner). With the caution: 4,475 stacks, 2,850 exact
+# (63.7 %), 938 across two blocks; with the new rule: 7,201 stacks, 4,443
+# exact (61.7 %), 1,507 across two blocks, so 1,593 more correct stacks
+# at about the same share of mistakes. Three in a row are a pair and a
+# lone sign about twice as often as a stack of three; a stack of three of
+# the same sign is rare and would cost a rule per sign.
 #
 # The font does the same in GSUB (features.py) under feature "calt", which a
 # text engine or a page can switch off ("font-feature-settings: 'calt' 0");
@@ -1008,14 +1023,15 @@ def check_table(table, signs):
 
 
 HALF_BLOCK_LIST = Path(__file__).with_name("half_block.txt")  # rule A7
-LOWER_LIST = Path(__file__).with_name("lower.txt")  # rule A8
+ABOVE_LIST = Path(__file__).with_name("above.txt")  # rule A8
+BELOW_LIST = Path(__file__).with_name("below.txt")  # rule A8
 POINT = re.compile(r"U\+([0-9A-F]{4,5})")
 
 
 def sign_list(path):
-    """The code points of a sign list (half_block.txt, lower.txt): one sign
-    per line, a Gardiner code or, for the blanks and lost signs, U+ and the
-    code point; "#" starts a comment."""
+    """The code points of a sign list (half_block.txt, above.txt,
+    below.txt): one sign per line, a Gardiner code or, for the blanks and
+    lost signs, U+ and the code point; "#" starts a comment."""
     found = set()
     for line in Path(path).read_text(encoding="utf-8").splitlines():
         line = line.split("#")[0].strip()
@@ -1032,7 +1048,8 @@ def sign_list(path):
 
 
 HALF_BLOCK = sign_list(HALF_BLOCK_LIST)
-LOWER = sign_list(LOWER_LIST)
+ABOVE = sign_list(ABOVE_LIST)
+BELOW = sign_list(BELOW_LIST)
 SOURCE = Path(__file__).resolve().parents[2] / "sources" / "Thoth-Regular.ufo"
 _signs = []
 
@@ -1050,33 +1067,38 @@ def half_block(codepoint, signs):
     return codepoint in HALF_BLOCK and codepoint in signs
 
 
-def lower(codepoint, signs):
-    """Rule A8: a sign of the font listed in lower.txt."""
-    return codepoint in LOWER and codepoint in signs
+def above(codepoint, signs):
+    """Rule A8: a sign of the font listed in above.txt."""
+    return codepoint in ABOVE and codepoint in signs
+
+
+def below(codepoint, signs):
+    """Rule A8: a sign of the font listed in below.txt."""
+    return codepoint in BELOW and codepoint in signs
+
+
+def stacks(first, second, signs):
+    """Rule A8: whether the sign `first` takes the sign `second` right after
+    it into a block, the first above the second."""
+    def fits():
+        return signs[first].cell[1] + signs[second].cell[1] <= HEIGHT_LIMIT
+    if half_block(first, signs):
+        return half_block(second, signs) or (below(second, signs) and fits())
+    return above(first, signs) and half_block(second, signs) and fits()
 
 
 def shape_blocks(codepoints, start, end, free, signs, bound_start=False):
     """Rules A8 and A9 on the signs codepoints[start:end] of one stretch,
-    `free` the indices no entry took: [(index, arrangement)]."""
-    half = [at in free and half_block(codepoints[at], signs) for at in range(start, end)]
+    `free` the indices no entry took: [(index, arrangement)]. Read from the
+    start, a sign stacks with what comes first."""
     found, at = [], start
-    while at < end:
-        if not half[at - start]:
-            at += 1
-            continue
-        run_end = at
-        while run_end < end and half[run_end - start]:
-            run_end += 1
-        before = codepoints[at - 1] if at > start else None
-        if before is not None and at - 1 in free and lower(before, signs):
-            at = run_end  # a lower sign may stand above the first: the run stays as it is
-            continue
-        if bound_start and at == start:
-            at += 1  # rule A9: a sign right after a control starts no block
-        while run_end - at >= 2:  # two by two, the first above the second
+    while at + 1 < end:
+        if (at in free and at + 1 in free and not (bound_start and at == start)  # rule A9
+                and stacks(codepoints[at], codepoints[at + 1], signs)):
             found.append((at, ((codepoints[at], VERTICAL_JOINER, codepoints[at + 1]),)))
             at += 2
-        at = run_end
+        else:
+            at += 1  # the sign stays alone
     return found
 
 

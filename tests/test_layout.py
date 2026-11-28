@@ -671,6 +671,7 @@ O34, D19, A2, AA1, G43 = 0x13283, 0x13089, 0x13001, 0x1340D, 0x13171  # bolt, no
 N37, Y1, V31, F32, D46, A17 = 0x13219, 0x133DB, 0x133A1, 0x13121, 0x130A7, 0x13014
 D36, N41 = 0x1309D, 0x1321E  # arm, well
 W11 = 0x133BC  # jar stand
+N29, G37, V6, W22 = 0x1320E, 0x1316A, 0x13371, 0x133CA  # hill q, sparrow, rope, jug
 V1I, V20I, Z16H = 0x1336B, 0x1338F, 0x1340C  # 500, 20, 9
 
 # Plain text, and the text with controls that it must lay out as.
@@ -712,8 +713,9 @@ AUTOMATIC = [
     ([R4, X1, Q3, F35, I9, D21, D21, N35], [R4, V, X1, H, Q3, F35, I9, V, D21, D21, V, N35]),
     ([D21, N35, 0x13171, X1], [D21, V, N35, 0x13171, TE, X1]),  # a bird word too (G43)
     # but only where every sign belongs to such a word: a lone A1 after
-    # ꜥnḫ leaves the run as it was
-    ([F35, I9, D21, S34, N35, AA1, A1], [F35, I9, V, D21, S34, N35, AA1, A1]),
+    # ꜥnḫ leaves the run as it was (ꜥnḫ is not taken from the list), but n
+    # takes Aa1 below it by shape (rule A8)
+    ([F35, I9, D21, S34, N35, AA1, A1], [F35, I9, V, D21, S34, N35, V, AA1, A1]),
     # the owner's bird corners (O5) hold as whole words only
     ([G43, X1], [G43, TE, X1]),
     ([G1, X1], [G1, TE, X1]),
@@ -724,8 +726,8 @@ AUTOMATIC = [
     # no bird word: the stroke over r by shape (the stroke is half-block, the owner, 2026-11-28)
     ([G17, X1, SPACE, G39, Z1, D21], [G17, TE, X1, SPACE, G39, Z1, V, D21]),
     ([G14, TE, X1, D21, N35], [G14, TE, X1, D21, V, N35]),  # X1 after a control starts no block, D21 does
-    # the shape rule (A7 to A9): two half-block signs in a row, one above the
-    # other. The owner's two cases: O34 I9 D19 A2 is the bolt over the viper,
+    # the shape rule (A7 to A9): read from left to right, a sign stacks with
+    # what comes first; two half-block signs in a row, one above the other. The owner's two cases: O34 I9 D19 A2 is the bolt over the viper,
     # then the nose and the man; the dictionary word of his screenshot, O34
     # I9 Aa1 G43 and seven strokes, the same pair; since the stroke is
     # half-block (the owner, 2026-11-28) the strokes stack two by two
@@ -746,18 +748,33 @@ AUTOMATIC = [
     # and the single stroke, by name (the owner, 2026-11-28): t over the stroke
     ([X1, Z1], [X1, V, Z1]),
     ([A1, O34, I9, A1], [A1, O34, V, I9, A1]),  # between tall signs
-    # not half-block: narrow low signs, low and tall, two tall wide signs
-    ([X1, W24], [X1, W24]),
     # number signs are never half-block (the owner, 2026-11-28): 500 20, 20 9 stay a row
     ([V1I, V20I], [V1I, V20I]), ([V20I, Z16H], [V20I, Z16H]),
-    ([D21, A1], [D21, A1]), ([A1, D21], [A1, D21]), ([G43, G43], [G43, G43]),
-    ([AA1, D21], [AA1, D21]),
-    # a run right after a lower sign that is not taken stays as it is
-    ([W24, N35, D21], [W24, N35, D21]),
-    ([Q3, N35, D36], [Q3, V, N35, D36]),  # p is half-block itself: p over n
-    ([X1, O34, I9, N37], [X1, V, O34, I9, V, N37]),  # X1 is half-block itself: two pairs
-    ([D19, O34, I9], [D19, O34, I9]),
-    ([A2, O34, I9], [A2, O34, V, I9]),  # after a full-height sign it stacks
+    # low and tall, two tall wide signs, two signs on no list
+    ([D21, A1], [D21, A1]), ([A1, D21], [A1, D21]), ([G43, G43], [G43, G43]), ([Z7, W22], [Z7, W22]),
+    # an above sign over a half-block sign after it, a half-block sign over
+    # a below sign after it (above.txt, below.txt; the owner, 2026-11-28:
+    # "stack with what comes first", from his reference spellings): x over
+    # r or n, t over the pot
+    ([AA1, D21], [AA1, V, D21]), ([AA1, N35], [AA1, V, N35]), ([X1, W24], [X1, V, W24]),
+    ([N35, W24, N35], [N35, V, W24, N35]),  # n over the pot (after ḥ), then n alone
+    ([W24, N35, X1], [W24, V, N35, X1]),  # the pot over n, then t alone
+    ([W24, D21, N35], [W24, V, D21, N35]),  # the pot over r, then n alone
+    ([N35, AA1, N35], [N35, V, AA1, N35]),  # n over x: the first pair wins
+    ([D21, N35, AA1], [D21, V, N35, AA1]),  # r over n first, so x stays alone
+    ([Q3, N35, D36], [Q3, V, N35, D36]),  # p over n
+    ([X1, O34, I9, N37], [X1, V, O34, I9, V, N37]),  # two pairs
+    ([D19, O34, I9], [D19, O34, V, I9]),  # the nose is on no list: the pair after it stacks
+    ([A2, O34, I9], [A2, O34, V, I9]),
+    # a sign on no list between half-block signs stays alone, and so do they
+    ([O34, Z7, I9, N37], [O34, Z7, I9, V, N37]),
+    # the two cells at most 12 units high together: G37 (9 units) under n
+    # (3) but not under r (4); V6 (9) over n but not over r
+    ([N35, G37], [N35, V, G37]), ([D21, G37], [D21, G37]),
+    ([V6, N35], [V6, V, N35]), ([V6, D21], [V6, D21]),
+    # an above sign over an above sign, a below sign over a half-block sign:
+    # neither stacks
+    ([AA1, N29], [AA1, N29]), ([O1, N35], [O1, N35]),
     # the word list wins: its entries take their signs first (ḥtp, nfr, the
     # owner's ḥjmt), also where they keep two half-block signs apart
     ([R4, X1, Q3, SPACE, O34, I9], [R4, V, X1, H, Q3, SPACE, O34, V, I9]),
@@ -779,6 +796,12 @@ AUTOMATIC = [
     ([O34, ZWNJ, I9], [O34, ZWNJ, I9]),
     ([O34, SPACE, I9], [O34, SPACE, I9]),
     ([O34, ZWNJ, I9, N37], [O34, ZWNJ, I9, V, N37]),
+    # and so with the above and below signs: nothing starts at x after a
+    # control, n over n does after it; n over the pot before a control is
+    # not formed
+    ([X1, V, AA1, N35, N35], [X1, V, AA1, N35, V, N35]),
+    ([N35, W24, V, N35], [N35, W24, V, N35]),
+    ([N35, W24, D21, V, N35], [N35, V, W24, D21, V, N35]),
 ]
 
 
@@ -787,22 +810,38 @@ def automatic_text(codepoints, table):
 
 
 def test_sign_lists(signs):
-    """Rules A7 to A9: the two hand-edited lists (half_block.txt, lower.txt)
-    are the rule; they must name signs of the source, share none, and any
-    two half-block signs must fit a block at full size."""
-    half, lower = sorted(L.HALF_BLOCK), sorted(L.LOWER)
+    """Rules A7 to A9: the three hand-edited lists (half_block.txt,
+    above.txt, below.txt) are the rule; they must name signs of the source,
+    the above and below lists none of the half-block list, and every pair
+    that rule A8 allows must fit a block at full size: any two half-block
+    signs, an above sign over a half-block sign and a half-block sign over
+    a below sign whose cells are at most 12 units high together."""
+    half, above, below = sorted(L.HALF_BLOCK), sorted(L.ABOVE), sorted(L.BELOW)
     name = lambda c: L.code_of(c) if c in L.HIEROGLYPHS else f"U+{c:04X}"
-    check(half and lower, "a sign list is empty")
-    missing = [name(c) for c in half + lower if c not in signs]
+    check(half and above and below, "a sign list is empty")
+    missing = [name(c) for c in {*half, *above, *below} if c not in signs]
     check(not missing, f"listed signs that are not in the source: {missing}")
-    check(all(c in L.HIEROGLYPHS for c in half), "a blank or lost sign in half_block.txt")
-    both = [name(c) for c in set(half) & set(lower)]
-    check(not both, f"signs in both half_block.txt and lower.txt: {both}")
-    pairs = [(a, b) for a in half if a in signs for b in half if b in signs]
+    check(all(c in L.HIEROGLYPHS for c in {*half, *above, *below}), "a blank or lost sign in a sign list")
+    both = [name(c) for c in set(half) & (set(above) | set(below))]
+    check(not both, f"signs in half_block.txt and in above.txt or below.txt: {both}")
+    check(len(above) == 15 and len(below) == 13, f"{len(above)} above and {len(below)} below signs")
+    height = lambda c: signs[c].cell[1]
+    listed = [(a, b) for a in above for b in half if a in signs and b in signs and height(a) + height(b) <= 12]
+    listed += [(a, b) for a in half for b in below if a in signs and b in signs and height(a) + height(b) <= 12]
+    pairs = [(a, b) for a in half for b in half if a in signs and b in signs] + listed
+    check(all(L.stacks(a, b, signs) for a, b in pairs), "a listed pair that rule A8 does not stack")
     wrong = [f"{name(a)}:{name(b)}" for a, b in pairs if L.fit_level(*L.measure(((a,), (b,)), signs)[:2]) != 0]
-    check(not wrong, f"half-block pairs that do not fit a block at level 0 (rule A9): {wrong[:10]}")
-    print(f"  sign lists: {len(half)} half-block, {len(lower)} lower, "
-          f"{len(pairs) - len(wrong)} of {len(pairs)} pairs at level 0")
+    check(not wrong, f"pairs that do not fit a block at level 0 (rule A9): {wrong[:10]}")
+    # and they are drawn unscaled, one above the other
+    unscaled = [f"{name(a)}:{name(b)}" for a, b in listed
+                if [{g.level for g in c.glyphs} for c in L.layout([a, V, b], signs)] != [{0}]]
+    check(not unscaled, f"above or below pairs not stacked at level 0: {unscaled[:10]}")
+    # the height limit: no pair higher than the quadrat stacks
+    high = [f"{name(a)}:{name(b)}" for a in above + half for b in half + below
+            if a in signs and b in signs and height(a) + height(b) > 12 and L.stacks(a, b, signs)]
+    check(not high, f"pairs higher than 12 units that stack: {high[:10]}")
+    print(f"  sign lists: {len(half)} half-block, {len(above)} above, {len(below)} below; "
+          f"{len(pairs) - len(wrong)} of {len(pairs)} pairs at level 0 ({len(listed)} with an above or below sign)")
 
 
 def test_automatic(signs):
@@ -859,22 +898,31 @@ def test_automatic(signs):
     check(found == [(1324, [(O34, 2, 748, 0, 0.973), (I9, 7, 108, 0, 0.872)]), (794, [(D19, 0, 0, 0, 1.0)]),
                     (859, [(A2, 0, 0, 0, 1.0)])], f"O34 I9 D19 A2: {found}")
     half = [c for c in sorted(signs) if L.half_block(c, signs)]
-    lower = [c for c in sorted(signs) if L.lower(c, signs)]
+    listed = [c for c in sorted(signs) if L.above(c, signs) or L.below(c, signs)]
+    low = [c for c in sorted(signs) if signs[c].cell[1] < L.HEIGHT_LIMIT and c not in half and c not in listed]
     tall = [c for c in sorted(signs) if signs[c].cell[1] >= L.HEIGHT_LIMIT]
     pairs = 0
     for _ in range(1500):
         text = []
         for _ in range(rng.randint(1, 12)):
             r = rng.random()
-            text.append(rng.choice(half) if r < 0.6 else rng.choice(lower) if r < 0.72 else rng.choice(tall)
-                        if r < 0.82 else rng.choice(known) if r < 0.9 else rng.choice(others))
+            text.append(rng.choice(half) if r < 0.5 else rng.choice(listed) if r < 0.65 else rng.choice(low)
+                        if r < 0.72 else rng.choice(tall) if r < 0.82 else rng.choice(known) if r < 0.9
+                        else rng.choice(others))
         once, origin = L.automatic(text, table)
         check(once == L.automatic(list(text), table)[0], f"{label(text)}: not deterministic")
         check_visible(once, signs)
-        alone, origin = L.automatic(text, {})  # the shape rule alone: blocks of two half-block signs
+        alone, origin = L.automatic(text, {})  # the shape rule alone: blocks of two that rule A8 allows
         implied = [i for i in range(1, len(alone)) if origin[i] == origin[i - 1]]
-        check(all(alone[i] == V and L.half_block(alone[i - 1], signs) and L.half_block(alone[i + 1], signs)
+        check(all(alone[i] == V and L.stacks(alone[i - 1], alone[i + 1], signs)
                   and i + 2 not in implied for i in implied), f"{label(text)}: {label(alone)}")
+        # first come: a sign left alone, free and not after a control, does
+        # not stack with the free sign after it
+        plain = [c for c in text if L.is_sign(c)] == text
+        if plain:
+            joined = {origin[i] for i in implied} | {origin[i] + 1 for i in implied}
+            check(all(not L.stacks(text[k], text[k + 1], signs) for k in range(len(text) - 1)
+                      if k not in joined and k + 1 not in joined), f"{label(text)}: a pair left apart")
         pairs += len(implied)
     check(pairs > 500, f"random half-block text formed only {pairs} pairs")
     print(f"  automatic: {len(table)} entries, {stacked} groups when typed as words, "
