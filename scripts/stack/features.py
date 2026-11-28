@@ -419,7 +419,7 @@ def _gsub_auto(n, w, auto):
     # sign is free on its left after a slot, a word start or a control.
     signs_table = n.signs
     half = [c for c in signs if L.half_block(c, signs_table)]
-    lower = [c for c in signs if not L.half_block(c, signs_table) and signs_table[c].cell[1] < L.HEIGHT_LIMIT]
+    lower = [c for c in signs if L.lower(c, signs_table)]
     half_cls = w.define("A_HALF", [n.lone(c) for c in half])
     lower_cls = w.define("A_LOWER", [n.lone(c) for c in lower])
     vj = f"auto_to_{control_name(L.VERTICAL_JOINER)}"

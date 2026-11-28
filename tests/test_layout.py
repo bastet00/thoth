@@ -786,6 +786,25 @@ def automatic_text(codepoints, table):
     return L.automatic(codepoints, table)[0]
 
 
+def test_sign_lists(signs):
+    """Rules A7 to A9: the two hand-edited lists (half_block.txt, lower.txt)
+    are the rule; they must name signs of the source, share none, and any
+    two half-block signs must fit a block at full size."""
+    half, lower = sorted(L.HALF_BLOCK), sorted(L.LOWER)
+    name = lambda c: L.code_of(c) if c in L.HIEROGLYPHS else f"U+{c:04X}"
+    check(half and lower, "a sign list is empty")
+    missing = [name(c) for c in half + lower if c not in signs]
+    check(not missing, f"listed signs that are not in the source: {missing}")
+    check(all(c in L.HIEROGLYPHS for c in half), "a blank or lost sign in half_block.txt")
+    both = [name(c) for c in set(half) & set(lower)]
+    check(not both, f"signs in both half_block.txt and lower.txt: {both}")
+    pairs = [(a, b) for a in half if a in signs for b in half if b in signs]
+    wrong = [f"{name(a)}:{name(b)}" for a, b in pairs if L.fit_level(*L.measure(((a,), (b,)), signs)[:2]) != 0]
+    check(not wrong, f"half-block pairs that do not fit a block at level 0 (rule A9): {wrong[:10]}")
+    print(f"  sign lists: {len(half)} half-block, {len(lower)} lower, "
+          f"{len(pairs) - len(wrong)} of {len(pairs)} pairs at level 0")
+
+
 def test_automatic(signs):
     table = L.automatic_table()
     problems = L.check_table(table, signs)
@@ -834,19 +853,13 @@ def test_automatic(signs):
         check([once[i] for i in kept] == text and all(once[i] in L.CONTROLS for i in range(len(once))
                                                       if i not in kept), f"{label(text)}: characters changed")
         check_visible(once, signs)
-    # the shape rule (A7 to A9): the owner's case as numbers, the class of
-    # half-block signs, and random plain text rich in half-block signs
+    # the shape rule (A7 to A9): the owner's case as numbers, and random
+    # plain text rich in half-block signs (the lists: test_sign_lists)
     found = [(c.advance, list(c.glyphs)) for c in L.layout([O34, I9, D19, A2], signs, table)]
     check(found == [(1324, [(O34, 2, 748, 0, 0.973), (I9, 7, 108, 0, 0.872)]), (794, [(D19, 0, 0, 0, 1.0)]),
                     (859, [(A2, 0, 0, 0, 1.0)])], f"O34 I9 D19 A2: {found}")
     half = [c for c in sorted(signs) if L.half_block(c, signs)]
-    check(len(half) == 154 and {X1, Z4, 0x133BA, Q3, W11, Z1} <= set(half)
-          and not set(half) & L.HALF_BLOCK_EXCLUSIONS and len(L.HALF_BLOCK_EXCLUSIONS) == 9
-          and all(c in L.HIEROGLYPHS and (c in (Q3, W11, Z1) or signs[c].cell[1] <= 6 and signs[c].cell[0] >= 13)
-                  for c in half), f"{len(half)} half-block signs")
-    check(all(L.fit_level(*L.measure(((a,), (b,)), signs)[:2]) == 0 for a in half[::7] for b in half[::5]),
-          "a pair of half-block signs is not at level 0")
-    lower = [c for c in sorted(signs) if c not in half and signs[c].cell[1] < L.HEIGHT_LIMIT]
+    lower = [c for c in sorted(signs) if L.lower(c, signs)]
     tall = [c for c in sorted(signs) if signs[c].cell[1] >= L.HEIGHT_LIMIT]
     pairs = 0
     for _ in range(1500):
@@ -1750,7 +1763,7 @@ def main():
     signs = L.sign_table(SOURCE)
     tests = (test_constants, test_signs, test_grammar, test_golden, test_golden_notices_constants,
              test_owner_rules, test_rounding, test_insertion, test_malformed, test_random,
-             test_automatic, test_nesting, test_side_insertion, test_enclosures, test_modifiers, test_combined,
+             test_sign_lists, test_automatic, test_nesting, test_side_insertion, test_enclosures, test_modifiers, test_combined,
              test_all_controls)
     for test in tests:
         try:

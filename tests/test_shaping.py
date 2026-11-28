@@ -731,7 +731,7 @@ def test_automatic(shaper):
     # the shape rule (A7 to A9): plain text rich in half-block signs, next to
     # lower and tall signs, list words, spaces, ZWNJ and controls
     half = [c for c in signs if L.half_block(c, SIGNS)]
-    lower = [c for c in signs if c not in half and SIGNS[c].cell[1] < L.HEIGHT_LIMIT]
+    lower = [c for c in signs if L.lower(c, SIGNS)]
     tall = [c for c in signs if SIGNS[c].cell[1] >= L.HEIGHT_LIMIT]
     shape_rng = random.Random(23)
     for _ in range(2000):

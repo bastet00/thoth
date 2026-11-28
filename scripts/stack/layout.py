@@ -53,8 +53,8 @@ The rules, each stated once:
     a corner of the first (section 6, rules I1 to I6).
 11. Plain text, signs with no control between them, is stacked as if the
     controls of a table of known sign sequences were there, and two
-    half-block signs in a row (low and wide) stack one above the other
-    (section 7, rules A1 to A9). Explicit controls always win.
+    half-block signs in a row (a list of low, wide signs) stack one above
+    the other (section 7, rules A1 to A9). Explicit controls always win.
 12. A bracketed column (begin and end segment) is one member of a row, and
     an overlay draws two signs or flat groups across each other in one
     cell (section 8, rules N1 to N5).
@@ -861,47 +861,51 @@ def _inserted(start, end, run, signs):
 # A6. Every arrangement in the table is a group the layout stacks (rule 9
 #     never applies to it), so the automatic pass never draws a control box.
 #
-# Then a rule by shape alone (the owner, 2026-11-25: two low, wide signs in
-# a row share one block, one above the other), for the signs no entry took:
+# Then a rule by two sign lists (the owner, 2026-11-25: two low, wide signs
+# in a row share one block, one above the other; 2026-11-28: the lists, not
+# a measurement of the outlines, are the rule), for the signs no entry took:
 #
-# A7. A half-block sign is a hieroglyph whose cell (rule 2) is at most half
-#     the quadrat high (LOW_HEIGHT units: the low signs of rule 1) and at
-#     least 13 half units wide (HALF_WIDTH, just under half the quadrat), so
-#     that the bread t, the two strokes and the cup (X1, Z4, W10, all 13
-#     half units wide) join: it fills about the width of a block and leaves
-#     half of its height free. Three narrower low signs count too, as named
-#     exceptions (HALF_BLOCK_EXCEPTIONS): the jar stand g (W11, 12 half
-#     units), the stool p (Q3, 8) and the single stroke (Z1, 4), which
-#     stands above or below a sign like any half-block one. Nine number
-#     signs that are low and wide enough never count, as named exclusions
-#     (HALF_BLOCK_EXCLUSIONS): 500 (V1I), 20, 30, 40, 50 (V20I to V20L),
-#     5 (Z15I, Z16D), 6 (Z16E) and 9 (Z16H); numbers are written side by
-#     side, the higher value first, not stacked. Two half-block signs fill
-#     a block at full size (level 0). Blanks and lost signs are not
-#     hieroglyphs and never count.
+# A7. A half-block sign is a sign listed in half_block.txt (next to this
+#     file, one Gardiner code per line; HALF_BLOCK). The list was first
+#     derived from the shape of the signs, the hieroglyphs whose cell (rule
+#     2) is at most half the quadrat high (6 units, the low signs of rule
+#     1) and at least 13 of its 28 half units wide, so that the bread t,
+#     the two strokes and the cup (X1, Z4, W10, 13 half units) join: such a
+#     sign fills about the width of a block and leaves half of its height
+#     free. The owner then adjusted it by name: the jar stand g (W11), the
+#     stool p (Q3) and the single stroke (Z1) are in it, narrower as they
+#     are; the nine number signs that are low and wide enough, 500 (V1I),
+#     20, 30, 40, 50 (V20I to V20L), 5 (Z15I, Z16D), 6 (Z16E) and 9 (Z16H),
+#     are not, as numbers are written side by side, the higher value first,
+#     not stacked. Later changes are the owner's, by hand, dated in the
+#     list. Blanks and lost signs are not hieroglyphs and are never in it.
 # A8. After the table (A4), the half-block signs of a stretch that no entry
-#     took and that stand in a row form runs. A run right after a sign that
-#     is lower than the quadrat (cell under HEIGHT_LIMIT units), not
-#     half-block and not taken, stays as it is: that sign may stand above
-#     the first of the run (as p above n). Any other run is cut two by
+#     took and that stand in a row form runs. A run right after a lower
+#     sign that is not taken stays as it is: that sign may stand above the
+#     first of the run (as p above n). The lower signs are those listed in
+#     lower.txt (LOWER), first derived from the shape too: every sign whose
+#     cell is lower than the quadrat (under 12 units), blanks and lost
+#     signs included, that is not half-block. Any other run is cut two by
 #     two from its start into blocks, the first sign above the second; a
 #     sign left over at its end stays alone. So three in a row are a block
 #     of two and a lone sign, four are two blocks; a sign doubled is a
 #     block like any other pair, a sign tripled a block and a lone sign.
 # A9. Rule A5 holds for these blocks too: a sign right after a control
 #     starts no block (the next one may), and a block that reaches the sign
-#     right before a control is not formed. A block of two half-block signs
-#     is at most 12 units high and 28 half units wide, so it is always
-#     stacked at level 0 (rule A6), and its geometry is that of any group
-#     (rules 3 to 8): each sign takes half of the block.
+#     right before a control is not formed. Any two half-block signs fit a
+#     block at full size (level 0; the tests check every listed pair), so a
+#     block of two is always stacked (rule A6), and its geometry is that of
+#     any group (rules 3 to 8): each sign takes half of the block. The two
+#     lists have no sign in common.
 #
 # Why these choices (measured on dictionary words typed plainly, a check
-# that is not part of the font): pairs of two signs that are both low and
-# at least half the quadrat wide are written one above the other about
-# three times in four; a width limit of 16 to 26 half units, or a height
-# limit of 5 units, gives no better precision and fewer stacks. The limit
-# was 14 half units (half the quadrat) until the owner, 2026-11-28, lowered
-# it to 13: t above n, t above r, the two strokes above r, n, d or ꜥ above
+# that is not part of the font; the numbers are those of the shape that
+# first gave the half-block list, then of the owner's changes to it): pairs
+# of two signs that are both low and at least half the quadrat wide are
+# written one above the other about three times in four; a width limit of
+# 16 to 26 half units, or a height limit of 5 units, gives no better
+# precision and fewer stacks. The width limit was 14 half units (half the
+# quadrat) until the owner, 2026-11-28, lowered it to 13: t above n, t above r, the two strokes above r, n, d or ꜥ above
 # t are correct stacks, and where the words differ they group three signs.
 # On 7,902 spellings that takes the stacks from 1,909 (79.2 % exact) to
 # 3,193 (73.0 %, 820 more exact ones) and loses no correct stack; the new
@@ -916,7 +920,9 @@ def _inserted(start, end, run, signs):
 # have them; the words often write r and the stroke side by side, or the
 # stroke closing the sign before. The owner chose it with these numbers.
 # The number signs are left out by name (the owner, 2026-11-28); that
-# changes nothing on the words.
+# changes nothing on the words. The owner, 2026-11-28, then made the two
+# lists the rule, so that a sign counts by a decision written down, not by
+# a measurement that a redrawn outline could change.
 # Leaving a run after a lower sign apart takes away most of the wrong
 # stacks across two blocks (a small sign over the first sign of the run)
 # for a sixth of the stacks. Three in a row are a pair and a lone sign
@@ -1001,27 +1007,32 @@ def check_table(table, signs):
     return problems
 
 
-HALF_HEIGHT = LOW_HEIGHT  # units: a half-block sign is at most this high (rule A7)
-HALF_WIDTH = 13  # half units: and at least this wide, just under WIDTH_LIMIT / 2 so that X1, Z4 and W10 join (the owner, 2026-11-28)
-# Rule A7, by name (the owner, 2026-11-28): narrower low signs that are
-# half-block all the same, and number signs that are low and wide enough
-# but are never half-block (numbers stand side by side, higher value first).
-HALF_BLOCK_EXCEPTIONS = {
-    0x133BC,  # W11 g, the jar stand (12 half units)
-    0x132AA,  # Q3 p, the stool (8 half units)
-    0x133E4,  # Z1, the single stroke (4 half units)
-}
-HALF_BLOCK_EXCLUSIONS = {
-    0x1336B,  # V1I, 500
-    0x1338F,  # V20I, 20
-    0x13390,  # V20J, 30
-    0x13391,  # V20K, 40
-    0x13392,  # V20L, 50
-    0x13403,  # Z15I, 5
-    0x13408,  # Z16D, 5
-    0x13409,  # Z16E, 6
-    0x1340C,  # Z16H, 9
-}
+HALF_BLOCK_LIST = Path(__file__).with_name("half_block.txt")  # rule A7
+LOWER_LIST = Path(__file__).with_name("lower.txt")  # rule A8
+POINT = re.compile(r"U\+([0-9A-F]{4,5})")
+
+
+def sign_list(path):
+    """The code points of a sign list (half_block.txt, lower.txt): one sign
+    per line, a Gardiner code or, for the blanks and lost signs, U+ and the
+    code point; "#" starts a comment."""
+    found = set()
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        line = line.split("#")[0].strip()
+        if not line:
+            continue
+        point = POINT.fullmatch(line)
+        codepoint = int(point.group(1), 16) if point else code_point(line) if CODE.fullmatch(line) else None
+        if codepoint is None or not is_sign(codepoint):
+            raise ValueError(f"{Path(path).name}: not a sign: {line}")
+        if codepoint in found:
+            raise ValueError(f"{Path(path).name}: sign twice: {line}")
+        found.add(codepoint)
+    return frozenset(found)
+
+
+HALF_BLOCK = sign_list(HALF_BLOCK_LIST)
+LOWER = sign_list(LOWER_LIST)
 SOURCE = Path(__file__).resolve().parents[2] / "sources" / "Thoth-Regular.ufo"
 _signs = []
 
@@ -1035,13 +1046,13 @@ def default_signs():
 
 
 def half_block(codepoint, signs):
-    """Rule A7: a sign at most half the quadrat high and at least HALF_WIDTH
-    half units wide, or one of HALF_BLOCK_EXCEPTIONS; never one of
-    HALF_BLOCK_EXCLUSIONS."""
-    sign = signs.get(codepoint)
-    if sign is None or codepoint not in HIEROGLYPHS or codepoint in HALF_BLOCK_EXCLUSIONS:
-        return False
-    return codepoint in HALF_BLOCK_EXCEPTIONS or (sign.cell[1] <= HALF_HEIGHT and sign.cell[0] >= HALF_WIDTH)
+    """Rule A7: a sign of the font listed in half_block.txt."""
+    return codepoint in HALF_BLOCK and codepoint in signs
+
+
+def lower(codepoint, signs):
+    """Rule A8: a sign of the font listed in lower.txt."""
+    return codepoint in LOWER and codepoint in signs
 
 
 def shape_blocks(codepoints, start, end, free, signs, bound_start=False):
@@ -1057,7 +1068,7 @@ def shape_blocks(codepoints, start, end, free, signs, bound_start=False):
         while run_end < end and half[run_end - start]:
             run_end += 1
         before = codepoints[at - 1] if at > start else None
-        if before is not None and at - 1 in free and signs[before].cell[1] < HEIGHT_LIMIT:
+        if before is not None and at - 1 in free and lower(before, signs):
             at = run_end  # a lower sign may stand above the first: the run stays as it is
             continue
         if bound_start and at == start:

@@ -1,0 +1,228 @@
+# Half-block signs (layout.py, rule A7): the signs that stack two by two
+# when they stand in a row in plain text (rules A8 and A9), the first above
+# the second. This list is the rule: a sign is half-block if and only if
+# its Gardiner code is written here, on a line of its own (the sign after
+# "#" is a comment). The font build and the tests read it.
+#
+# Provenance: first derived on 2026-11-28 from the shape of the signs of
+# the source (a cell at most 6 units high, half the quadrat, and at least 13
+# of its 28 half units wide), then adjusted by the owner. The owner's
+# additions, 2026-11-28 (narrower low signs, by name): W11 the jar stand g,
+# Q3 the stool p, Z1 the single stroke. The owner's exclusions, 2026-11-28:
+# the nine number signs that are low and wide enough (500, 20, 30, 40, 50,
+# 5, 5, 6, 9), as numbers are written side by side, the higher value
+# first, not stacked; they stay below, commented out.
+#
+# Edited by hand: the list holds the owner's decisions. Add or remove a
+# sign with a dated comment on its line, e.g. "N35  # 𓈖  (the owner,
+# 2027-01-05)". Every sign must be a sign of the font, not in lower.txt,
+# and any two must fit a block at full size (tests/test_layout.py).
+#
+# 154 signs.
+
+# A: Man and his occupations
+A54    # 𓀿
+
+# D: Parts of the human body
+D4     # 𓁹
+D5     # 𓁺
+D6     # 𓁻
+D7     # 𓁼
+D8     # 𓁽
+D8a    # 𓁾
+D11    # 𓂁
+D13    # 𓂃
+D14    # 𓂄
+D21    # 𓂋
+D22    # 𓂌
+D24    # 𓂎
+D27    # 𓂑
+D35    # 𓂜
+D36    # 𓂝
+D38    # 𓂟
+D39    # 𓂠
+D46    # 𓂧
+D46a   # 𓂨
+D47    # 𓂩
+D48    # 𓂪
+D51    # 𓂷
+D52    # 𓂸
+D53    # 𓂺
+D64    # 𓃆
+
+# E: Mammals
+E23    # 𓃭
+E24    # 𓃮
+
+# F: Parts of mammals
+F18    # 𓄑
+F23    # 𓄗
+F24    # 𓄘
+F32    # 𓄡
+F37a   # 𓄧
+F38a   # 𓄩
+F42    # 𓄭
+F46    # 𓄲
+F46a   # 𓄳
+F47    # 𓄴
+F47a   # 𓄵
+F48    # 𓄶
+F49    # 𓄷
+F51a   # 𓄺
+
+# H: Parts of birds
+H5     # 𓆃
+
+# I: Amphibious animals, reptiles
+I3     # 𓆊
+I5a    # 𓆍
+I9     # 𓆑
+I9a    # 𓆒
+
+# K: Fishes and parts of fishes
+K3     # 𓆝
+K5     # 𓆟
+K8     # 𓆢
+
+# L: Invertebrates and lesser animals
+L5     # 𓆨
+
+# M: Trees and plants
+M3     # 𓆱
+M33    # 𓇠
+M41    # 𓇫
+
+# N: Sky, earth, water
+N1     # 𓇯
+N11    # 𓇹
+N12    # 𓇺
+N16    # 𓇾
+N17    # 𓇿
+N18    # 𓈀
+N18a   # 𓈁
+N18b   # 𓈂
+N20    # 𓈄
+N21    # 𓈅
+N22    # 𓈆
+N23    # 𓈇
+N24    # 𓈈
+N25a   # 𓈊
+N33a   # 𓈓
+N35    # 𓈖
+N36    # 𓈘
+N37    # 𓈙
+N37a   # 𓈚
+N38    # 𓈛
+N39    # 𓈜
+
+# O: Buildings and parts of buildings
+O29    # 𓉻
+O31    # 𓉿
+O34    # 𓊃
+O39    # 𓊌
+O47    # 𓊔
+
+# Q: Domestic and funerary furniture
+Q3     # 𓊪  added by the owner, 2026-11-28: the stool p
+Q5     # 𓊬
+
+# R: Temple furniture and sacred emblems
+R3a    # 𓊳
+R4     # 𓊵
+R5     # 𓊶
+R22    # 𓋉
+R23    # 𓋊
+
+# S: Crowns, dress, staves
+S24    # 𓋭
+S26a   # 𓋰
+S26b   # 𓋱
+S32    # 𓋷
+
+# T: Warfare, hunting, butchery
+T1     # 𓌇
+T7     # 𓌎
+T9     # 𓌒
+T9a    # 𓌓
+T10    # 𓌔
+T11    # 𓌕
+T16    # 𓌛
+T21    # 𓌡
+T27    # 𓌧
+
+# U: Agriculture, crafts, professions
+U7     # 𓌻
+U8     # 𓌼
+U14    # 𓍂
+U20    # 𓍈
+U21    # 𓍉
+
+# V: Rope, fibre, baskets, bags
+# V1i    # 𓍫  500: excluded by the owner, 2026-11-28 (numbers stand side by side)
+V10    # 𓍷
+V12    # 𓍼
+V12a   # 𓍽
+V13    # 𓍿
+V14    # 𓎀
+V16    # 𓎂
+# V20i   # 𓎏  20: excluded by the owner, 2026-11-28 (numbers stand side by side)
+# V20j   # 𓎐  30: excluded by the owner, 2026-11-28 (numbers stand side by side)
+# V20k   # 𓎑  40: excluded by the owner, 2026-11-28 (numbers stand side by side)
+# V20l   # 𓎒  50: excluded by the owner, 2026-11-28 (numbers stand side by side)
+V23a   # 𓎖
+V26    # 𓎙
+V27    # 𓎚
+V30    # 𓎟
+V30a   # 𓎠
+V31    # 𓎡
+V31a   # 𓎢
+V32    # 𓎣
+V40a   # 𓎮
+
+# W: Vessels of stone and earthenware
+W3     # 𓎱
+W3a    # 𓎲
+W8     # 𓎷
+W10    # 𓎺
+W10a   # 𓎻
+W11    # 𓎼  added by the owner, 2026-11-28: the jar stand g
+W12    # 𓎽
+W13    # 𓎾
+W24a   # 𓏍
+
+# X: Loaves and cakes
+X1     # 𓏏
+X4     # 𓏒
+X4a    # 𓏓
+X4b    # 𓏔
+X5     # 𓏕
+
+# Y: Writings, games, music
+Y1     # 𓏛
+Y2     # 𓏝
+Y5     # 𓏠
+
+# Z: Strokes, signs from hieratic, geometrical figures
+Z1     # 𓏤  added by the owner, 2026-11-28: the single stroke
+Z2     # 𓏥
+Z2a    # 𓏦
+Z2b    # 𓏧
+Z4     # 𓏭
+Z8     # 𓏳
+# Z15i   # 𓐃  5: excluded by the owner, 2026-11-28 (numbers stand side by side)
+# Z16d   # 𓐈  5: excluded by the owner, 2026-11-28 (numbers stand side by side)
+# Z16e   # 𓐉  6: excluded by the owner, 2026-11-28 (numbers stand side by side)
+# Z16h   # 𓐌  9: excluded by the owner, 2026-11-28 (numbers stand side by side)
+
+# Aa: Unclassified
+Aa7    # 𓐓
+Aa7a   # 𓐔
+Aa8    # 𓐖
+Aa9    # 𓐗
+Aa10   # 𓐘
+Aa11   # 𓐙
+Aa12   # 𓐚
+Aa13   # 𓐛
+Aa14   # 𓐜
+Aa15   # 𓐝
+Aa16   # 𓐞
