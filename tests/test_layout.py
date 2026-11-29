@@ -671,7 +671,7 @@ O34, D19, A2, AA1, G43 = 0x13283, 0x13089, 0x13001, 0x1340D, 0x13171  # bolt, no
 N37, Y1, V31, F32, D46, A17 = 0x13219, 0x133DB, 0x133A1, 0x13121, 0x130A7, 0x13014
 D36, N41 = 0x1309D, 0x1321E  # arm, well
 W11 = 0x133BC  # jar stand
-N29, G37, V6, W22 = 0x1320E, 0x1316A, 0x13371, 0x133CA  # hill q, sparrow, rope, jug
+N29, G37, V6, W22, E34 = 0x1320E, 0x1316A, 0x13371, 0x133CA, 0x130F9  # hill q, sparrow, rope, jug, hare
 V1I, V20I, Z16H = 0x1336B, 0x1338F, 0x1340C  # 500, 20, 9
 
 # Plain text, and the text with controls that it must lay out as.
@@ -752,10 +752,10 @@ AUTOMATIC = [
     ([V1I, V20I], [V1I, V20I]), ([V20I, Z16H], [V20I, Z16H]),
     # low and tall, two tall wide signs, two signs on no list
     ([D21, A1], [D21, A1]), ([A1, D21], [A1, D21]), ([G43, G43], [G43, G43]), ([Z7, W22], [Z7, W22]),
-    # an above sign over a half-block sign after it, a half-block sign over
-    # a below sign after it (above.txt, below.txt; the owner, 2026-11-28:
-    # "stack with what comes first", from his reference spellings): x over
-    # r or n, t over the pot
+    # a partner sign and a half-block sign in either order, the first over
+    # the second (partners.txt; the owner, 2026-11-28: "stack with what
+    # comes first", from his reference spellings; 2026-11-29: one list, as
+    # scribes put these signs on either side): x over r or n, t over the pot
     ([AA1, D21], [AA1, V, D21]), ([AA1, N35], [AA1, V, N35]), ([X1, W24], [X1, V, W24]),
     ([N35, W24, N35], [N35, V, W24, N35]),  # n over the pot (after ḥ), then n alone
     ([W24, N35, X1], [W24, V, N35, X1]),  # the pot over n, then t alone
@@ -768,13 +768,16 @@ AUTOMATIC = [
     ([A2, O34, I9], [A2, O34, V, I9]),
     # a sign on no list between half-block signs stays alone, and so do they
     ([O34, Z7, I9, N37], [O34, Z7, I9, V, N37]),
-    # the two cells at most 12 units high together: G37 (9 units) under n
-    # (3) but not under r (4); V6 (9) over n but not over r
-    ([N35, G37], [N35, V, G37]), ([D21, G37], [D21, G37]),
-    ([V6, N35], [V6, V, N35]), ([V6, D21], [V6, D21]),
-    # an above sign over an above sign, a below sign over a half-block sign:
-    # neither stacks
-    ([AA1, N29], [AA1, N29]), ([O1, N35], [O1, N35]),
+    # the two cells at most 12 units high together: G37 (9 units) with n
+    # (3) on either side, not with r (4); V6 (9) the same
+    ([N35, G37], [N35, V, G37]), ([G37, N35], [G37, V, N35]), ([D21, G37], [D21, G37]),
+    ([V6, N35], [V6, V, N35]), ([N35, V6], [N35, V, V6]), ([V6, D21], [V6, D21]), ([D21, V6], [D21, V6]),
+    # one list (the owner, 2026-11-29): a sign that the two lists had only
+    # above now goes below too, and the other way round: n over the hare
+    # (3 + 7 units), r over the hare (4 + 7), the house over n (8 + 3)
+    ([N35, E34], [N35, V, E34]), ([D21, E34], [D21, V, E34]), ([O1, N35], [O1, V, N35]),
+    # two partner signs never stack
+    ([AA1, N29], [AA1, N29]), ([W24, AA1], [W24, AA1]),
     # the word list wins: its entries take their signs first (ḥtp, nfr, the
     # owner's ḥjmt), also where they keep two half-block signs apart
     ([R4, X1, Q3, SPACE, O34, I9], [R4, V, X1, H, Q3, SPACE, O34, V, I9]),
@@ -796,7 +799,7 @@ AUTOMATIC = [
     ([O34, ZWNJ, I9], [O34, ZWNJ, I9]),
     ([O34, SPACE, I9], [O34, SPACE, I9]),
     ([O34, ZWNJ, I9, N37], [O34, ZWNJ, I9, V, N37]),
-    # and so with the above and below signs: nothing starts at x after a
+    # and so with the partner signs: nothing starts at x after a
     # control, n over n does after it; n over the pot before a control is
     # not formed
     ([X1, V, AA1, N35, N35], [X1, V, AA1, N35, V, N35]),
@@ -810,24 +813,23 @@ def automatic_text(codepoints, table):
 
 
 def test_sign_lists(signs):
-    """Rules A7 to A9: the three hand-edited lists (half_block.txt,
-    above.txt, below.txt) are the rule; they must name signs of the source,
-    the above and below lists none of the half-block list, and every pair
-    that rule A8 allows must fit a block at full size: any two half-block
-    signs, an above sign over a half-block sign and a half-block sign over
-    a below sign whose cells are at most 12 units high together."""
-    half, above, below = sorted(L.HALF_BLOCK), sorted(L.ABOVE), sorted(L.BELOW)
+    """Rules A7 to A9: the two hand-edited lists (half_block.txt,
+    partners.txt) are the rule; they must name signs of the source and
+    share none, and every pair that rule A8 allows must fit a block at full
+    size: any two half-block signs, and a half-block sign and a partner
+    sign in either order whose cells are at most 12 units high together."""
+    half, partners = sorted(L.HALF_BLOCK), sorted(L.PARTNERS)
     name = lambda c: L.code_of(c) if c in L.HIEROGLYPHS else f"U+{c:04X}"
-    check(half and above and below, "a sign list is empty")
-    missing = [name(c) for c in {*half, *above, *below} if c not in signs]
+    check(half and partners, "a sign list is empty")
+    missing = [name(c) for c in {*half, *partners} if c not in signs]
     check(not missing, f"listed signs that are not in the source: {missing}")
-    check(all(c in L.HIEROGLYPHS for c in {*half, *above, *below}), "a blank or lost sign in a sign list")
-    both = [name(c) for c in set(half) & (set(above) | set(below))]
-    check(not both, f"signs in half_block.txt and in above.txt or below.txt: {both}")
-    check(len(above) == 15 and len(below) == 13, f"{len(above)} above and {len(below)} below signs")
+    check(all(c in L.HIEROGLYPHS for c in {*half, *partners}), "a blank or lost sign in a sign list")
+    both = [name(c) for c in set(half) & set(partners)]
+    check(not both, f"signs in both half_block.txt and partners.txt: {both}")
+    check(len(partners) == 24, f"{len(partners)} partner signs")
     height = lambda c: signs[c].cell[1]
-    listed = [(a, b) for a in above for b in half if a in signs and b in signs and height(a) + height(b) <= 12]
-    listed += [(a, b) for a in half for b in below if a in signs and b in signs and height(a) + height(b) <= 12]
+    listed = [(a, b) for a in partners for b in half if a in signs and b in signs and height(a) + height(b) <= 12]
+    listed += [(a, b) for a in half for b in partners if a in signs and b in signs and height(a) + height(b) <= 12]
     pairs = [(a, b) for a in half for b in half if a in signs and b in signs] + listed
     check(all(L.stacks(a, b, signs) for a, b in pairs), "a listed pair that rule A8 does not stack")
     wrong = [f"{name(a)}:{name(b)}" for a, b in pairs if L.fit_level(*L.measure(((a,), (b,)), signs)[:2]) != 0]
@@ -835,13 +837,15 @@ def test_sign_lists(signs):
     # and they are drawn unscaled, one above the other
     unscaled = [f"{name(a)}:{name(b)}" for a, b in listed
                 if [{g.level for g in c.glyphs} for c in L.layout([a, V, b], signs)] != [{0}]]
-    check(not unscaled, f"above or below pairs not stacked at level 0: {unscaled[:10]}")
-    # the height limit: no pair higher than the quadrat stacks
-    high = [f"{name(a)}:{name(b)}" for a in above + half for b in half + below
+    check(not unscaled, f"pairs with a partner sign not stacked at level 0: {unscaled[:10]}")
+    # the height limit: no pair higher than the quadrat stacks, and two
+    # partner signs never do
+    high = [f"{name(a)}:{name(b)}" for a in partners + half for b in half + partners
             if a in signs and b in signs and height(a) + height(b) > 12 and L.stacks(a, b, signs)]
     check(not high, f"pairs higher than 12 units that stack: {high[:10]}")
-    print(f"  sign lists: {len(half)} half-block, {len(above)} above, {len(below)} below; "
-          f"{len(pairs) - len(wrong)} of {len(pairs)} pairs at level 0 ({len(listed)} with an above or below sign)")
+    check(not any(L.stacks(a, b, signs) for a in partners for b in partners), "two partner signs stack")
+    print(f"  sign lists: {len(half)} half-block, {len(partners)} partners; "
+          f"{len(pairs) - len(wrong)} of {len(pairs)} pairs at level 0 ({len(listed)} with a partner sign)")
 
 
 def test_automatic(signs):
@@ -898,7 +902,7 @@ def test_automatic(signs):
     check(found == [(1324, [(O34, 2, 748, 0, 0.973), (I9, 7, 108, 0, 0.872)]), (794, [(D19, 0, 0, 0, 1.0)]),
                     (859, [(A2, 0, 0, 0, 1.0)])], f"O34 I9 D19 A2: {found}")
     half = [c for c in sorted(signs) if L.half_block(c, signs)]
-    listed = [c for c in sorted(signs) if L.above(c, signs) or L.below(c, signs)]
+    listed = [c for c in sorted(signs) if L.partner(c, signs)]
     low = [c for c in sorted(signs) if signs[c].cell[1] < L.HEIGHT_LIMIT and c not in half and c not in listed]
     tall = [c for c in sorted(signs) if signs[c].cell[1] >= L.HEIGHT_LIMIT]
     pairs = 0

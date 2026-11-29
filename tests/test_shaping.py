@@ -729,10 +729,10 @@ def test_automatic(shaper):
     for words in range(300):  # running text: entries without spaces
         texts.append([c for _ in range(rng.randint(2, 6)) for c in rng.choice(entries)])
     # the shape rule (A7 to A9): plain text rich in half-block signs, next to
-    # above and below signs, other low and tall signs, list words, spaces,
-    # ZWNJ and controls
+    # partner signs, other low and tall signs, list words, spaces, ZWNJ and
+    # controls
     half = [c for c in signs if L.half_block(c, SIGNS)]
-    listed = [c for c in signs if L.above(c, SIGNS) or L.below(c, SIGNS)]
+    listed = [c for c in signs if L.partner(c, SIGNS)]
     low = [c for c in signs if SIGNS[c].cell[1] < L.HEIGHT_LIMIT and c not in half and c not in listed]
     tall = [c for c in signs if SIGNS[c].cell[1] >= L.HEIGHT_LIMIT]
     shape_rng = random.Random(23)
@@ -763,12 +763,14 @@ def test_automatic(shaper):
               ("D21-Z1", "D21:Z1"), ("Z1-N35", "Z1:N35"), ("X1-Z1", "X1:Z1"), ("Z1-N35-D21", "Z1:N35-D21"),
               # words of the list typed together (rule A2): the owner's nfr ꜥnḫ
               ("F35-I9-D21-S34-N35-Aa1", "F35-I9:D21-S34-N35:Aa1"),
-              # a sign stacks with what comes first (above.txt, below.txt; the
-              # owner, 2026-11-28): n over the pot then n, the pot over n then
-              # t, the pot over r then n, x over n, n over x then n
+              # a sign stacks with what comes first (partners.txt; the owner,
+              # 2026-11-28, one list since 2026-11-29): n over the pot then n,
+              # the pot over n then t, the pot over r then n, x over n, n over
+              # x then n; n or r over the hare, the house over n, G37 over n
               ("N35-W24-N35", "N35:W24-N35"), ("W24-N35-X1", "W24:N35-X1"), ("W24-D21-N35", "W24:D21-N35"),
               ("Aa1-N35", "Aa1:N35"), ("N35-Aa1-N35", "N35:Aa1-N35"), ("X1-W24", "X1:W24"),
               ("W24-O34-I9-N37", "W24:O34-I9:N37"), ("N35-G37", "N35:G37"), ("V6-N35", "V6:N35"),
+              ("N35-E34", "N35:E34"), ("D21-E34", "D21:E34"), ("O1-N35", "O1:N35"), ("G37-N35", "G37:N35"),
               # a sign on no list between half-block signs: h, Z7, then h over h
               ("O34-Z7-I9-N37", "O34-Z7-I9:N37"))
     for plain, explicit in golden:
@@ -781,11 +783,10 @@ def test_automatic(shaper):
         drawn = [g[0] for g in shaper.shape(text) if shaper.drawn(g[0])]
         check(all(g in shaper.lone for g in drawn[-2:]), f"{label(text)}: ZWNJ or space joined {drawn}")
     # pairs that do not stack by shape: low and tall, tall and wide, two
-    # signs on no list, number signs (the owner, 2026-11-28), an above sign
-    # over an above sign, a below sign over a half-block sign, two cells
-    # higher than the quadrat (G37 under r, V6 over r)
-    for plain in ("D21-A1", "G43-G43", "Z7-W22", "V1I-V20I", "V20I-Z16H", "Aa1-N29", "O1-N35",
-                  "D21-G37", "V6-D21"):
+    # signs on no list, number signs (the owner, 2026-11-28), two partner
+    # signs, two cells higher than the quadrat (G37 or V6 with r)
+    for plain in ("D21-A1", "G43-G43", "Z7-W22", "V1I-V20I", "V20I-Z16H", "Aa1-N29", "W24-Aa1",
+                  "D21-G37", "G37-D21", "V6-D21", "D21-V6"):
         drawn = [g[0] for g in shaper.shape(encode(plain)) if shaper.drawn(g[0])]
         check(len(drawn) == len(encode(plain)) and all(g in shaper.lone for g in drawn), f"{plain}: stacked {drawn}")
     # the feature switched off: no automatic stacking at all

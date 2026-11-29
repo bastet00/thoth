@@ -1,0 +1,75 @@
+# Partner signs (layout.py, rule A8): signs that are not half-block and
+# that share a block with a half-block sign next to them. In plain text the
+# signs no list word took are read from left to right, and a sign stacks
+# with what comes first: a half-block sign (half_block.txt) and a sign
+# listed here, in either order, form one block, the first above the
+# second, if the two cells are at most 12 units high together (the
+# quadrat). This list is the rule: a sign is a partner sign if and only if
+# its Gardiner code is written here, on a line of its own (the sign after
+# "#" is a comment). The font build and the tests read it.
+#
+# Provenance: chosen on 2026-11-28 sign by sign, by how often dictionary
+# words typed plainly write the sign above or below the half-block sign
+# next to it (the owner's rule "stack with what comes first"), first as two
+# lists, signs that go above and signs that go below; the pot W24 added by
+# the owner from his own sources (n above the pot after ḥ; š above the pot;
+# the pot above n, then t). The owner merged the two lists on 2026-11-29:
+# scribes put these signs on either side of a half-block sign, so there is
+# no rule that some only go above and others only below.
+#
+# Edited by hand: the list holds the owner's decisions. Add or remove a
+# sign with a dated comment on its line. Every sign must be a sign of the
+# font and not in half_block.txt, and every pair it allows must fit a block
+# at full size (tests/test_layout.py).
+#
+# 24 signs.
+
+# D: Parts of the human body
+D2     # 𓁷
+D37    # 𓂞
+D41    # 𓂢
+
+# E: Mammals
+E34    # 𓃹
+
+# F: Parts of mammals
+F21    # 𓄔
+F51    # 𓄹
+
+# G: Birds
+G37    # 𓅪
+
+# H: Parts of birds
+H8     # 𓆇
+
+# K: Fishes and parts of fishes
+K1     # 𓆛
+
+# N: Sky, earth, water
+N29    # 𓈎
+N33    # 𓈒
+N41    # 𓈞
+
+# O: Buildings and parts of buildings
+O1     # 𓉐
+O49    # 𓊖
+
+# T: Warfare, hunting, butchery
+T28    # 𓌨
+
+# U: Agriculture, crafts, professions
+U15    # 𓍃
+U19    # 𓍇
+U30    # 𓍔
+
+# V: Rope, fibre, baskets, bags
+V6     # 𓍱
+V7     # 𓍲
+V22    # 𓎔
+
+# W: Vessels of stone and earthenware
+W22    # 𓏊
+W24    # 𓏌  added by the owner, 2026-11-28, from his own sources: the pot nw
+
+# Aa: Unclassified
+Aa1    # 𓐍

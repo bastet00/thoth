@@ -861,10 +861,11 @@ def _inserted(start, end, run, signs):
 # A6. Every arrangement in the table is a group the layout stacks (rule 9
 #     never applies to it), so the automatic pass never draws a control box.
 #
-# Then a rule by three sign lists (the owner, 2026-11-25: two low, wide
+# Then a rule by two sign lists (the owner, 2026-11-25: two low, wide
 # signs in a row share one block, one above the other; 2026-11-28: the
 # lists, not a measurement of the outlines, are the rule, and a sign stacks
-# with what comes first), for the signs no entry took:
+# with what comes first; 2026-11-29: one list of partner signs), for the
+# signs no entry took:
 #
 # A7. A half-block sign is a sign listed in half_block.txt (next to this
 #     file, one Gardiner code per line; HALF_BLOCK). The list was first
@@ -882,28 +883,27 @@ def _inserted(start, end, run, signs):
 #     list. Blanks and lost signs are not hieroglyphs and are never in it.
 # A8. After the table (A4), the signs of a stretch that no entry took (the
 #     free signs) are read from its start, and a sign stacks with what
-#     comes first. A half-block sign takes the next sign if that is
-#     half-block, or if it is a below sign and the two cells (rule 2) are at
-#     most HEIGHT_LIMIT (12 units, the quadrat) high together; an above
-#     sign takes the next sign if that is half-block and the two cells are
-#     at most 12 units high together. The next sign must be free too. The
-#     two are a block, the first sign above the second, and the reading
-#     goes on after it; every other sign stays alone and the reading goes
-#     on at the next sign. The above and below signs are those listed in
-#     above.txt (ABOVE) and below.txt (BELOW), the owner's choice sign by
-#     sign; a sign may be in both. So three half-block signs in a row are a
-#     block of two and a lone sign, four are two blocks; a sign doubled is
-#     a block like any other pair, a sign tripled a block and a lone sign;
-#     n, the pot, n are n above the pot and n; the pot, n, t are the pot
-#     above n and t; a sign on no list keeps the half-block signs on either
-#     side of it apart from it.
+#     comes first: a sign takes the next sign when both are half-block, or
+#     when one of them is half-block and the other a partner sign and the
+#     two cells (rule 2) are at most HEIGHT_LIMIT (12 units, the quadrat)
+#     high together. The next sign must be free too. The two are a block,
+#     the first sign above the second, and the reading goes on after it;
+#     every other sign stays alone and the reading goes on at the next
+#     sign. The partner signs are those listed in partners.txt (PARTNERS),
+#     the owner's choice sign by sign. So three half-block signs in a row
+#     are a block of two and a lone sign, four are two blocks; a sign
+#     doubled is a block like any other pair, a sign tripled a block and a
+#     lone sign; n, the pot, n are n above the pot and n; the pot, n, t are
+#     the pot above n and t; two partner signs never stack, and a sign on
+#     no list keeps the half-block signs on either side of it apart from
+#     it.
 # A9. Rule A5 holds for these blocks too: a sign right after a control
 #     starts no block (the next one may), and a block that reaches the sign
 #     right before a control is not formed. Every pair that rule A8 allows
 #     fits a block at full size (level 0; the tests check every listed
 #     pair), so a block of two is always stacked (rule A6), and its
-#     geometry is that of any group (rules 3 to 8). The above and below
-#     lists have no sign in common with the half-block list.
+#     geometry is that of any group (rules 3 to 8). The partner list has
+#     no sign in common with the half-block list.
 #
 # Why these choices (measured on dictionary words typed plainly, a check
 # that is not part of the font; the numbers are those of the shape that
@@ -936,11 +936,15 @@ def _inserted(start, end, run, signs):
 # the pot above n, then t. It replaces a caution (a run of half-block
 # signs right after a lower sign stayed apart, as that sign might stand
 # above the first of the run) and pairs the low signs that the words most
-# often write above or below a half-block sign with it (the two lists, the
-# pot added by the owner). With the caution: 4,475 stacks, 2,850 exact
-# (63.7 %), 938 across two blocks; with the new rule: 7,201 stacks, 4,443
-# exact (61.7 %), 1,507 across two blocks, so 1,593 more correct stacks
-# at about the same share of mistakes. Three in a row are a pair and a
+# often write above or below a half-block sign with it (the pot added by
+# the owner). With the caution: 4,475 stacks, 2,850 exact (63.7 %), 938
+# across two blocks; with two lists, signs that go above and signs that go
+# below: 7,201 stacks, 4,443 exact (61.7 %), 1,507 across two blocks, so
+# 1,593 more correct stacks at about the same share of mistakes. The
+# owner, 2026-11-29, merged the two lists into one: scribes put these
+# signs on either side of a half-block sign, and there is no rule that
+# some only go above and others only below. With one list: 7,281 stacks,
+# 4,432 exact (60.9 %), 1,593 across two blocks. Three in a row are a pair and a
 # lone sign about twice as often as a stack of three; a stack of three of
 # the same sign is rare and would cost a rule per sign.
 #
@@ -1023,15 +1027,14 @@ def check_table(table, signs):
 
 
 HALF_BLOCK_LIST = Path(__file__).with_name("half_block.txt")  # rule A7
-ABOVE_LIST = Path(__file__).with_name("above.txt")  # rule A8
-BELOW_LIST = Path(__file__).with_name("below.txt")  # rule A8
+PARTNER_LIST = Path(__file__).with_name("partners.txt")  # rule A8
 POINT = re.compile(r"U\+([0-9A-F]{4,5})")
 
 
 def sign_list(path):
-    """The code points of a sign list (half_block.txt, above.txt,
-    below.txt): one sign per line, a Gardiner code or, for the blanks and
-    lost signs, U+ and the code point; "#" starts a comment."""
+    """The code points of a sign list (half_block.txt, partners.txt): one
+    sign per line, a Gardiner code or, for the blanks and lost signs, U+
+    and the code point; "#" starts a comment."""
     found = set()
     for line in Path(path).read_text(encoding="utf-8").splitlines():
         line = line.split("#")[0].strip()
@@ -1048,8 +1051,7 @@ def sign_list(path):
 
 
 HALF_BLOCK = sign_list(HALF_BLOCK_LIST)
-ABOVE = sign_list(ABOVE_LIST)
-BELOW = sign_list(BELOW_LIST)
+PARTNERS = sign_list(PARTNER_LIST)
 SOURCE = Path(__file__).resolve().parents[2] / "sources" / "Thoth-Regular.ufo"
 _signs = []
 
@@ -1067,14 +1069,9 @@ def half_block(codepoint, signs):
     return codepoint in HALF_BLOCK and codepoint in signs
 
 
-def above(codepoint, signs):
-    """Rule A8: a sign of the font listed in above.txt."""
-    return codepoint in ABOVE and codepoint in signs
-
-
-def below(codepoint, signs):
-    """Rule A8: a sign of the font listed in below.txt."""
-    return codepoint in BELOW and codepoint in signs
+def partner(codepoint, signs):
+    """Rule A8: a sign of the font listed in partners.txt."""
+    return codepoint in PARTNERS and codepoint in signs
 
 
 def stacks(first, second, signs):
@@ -1082,9 +1079,10 @@ def stacks(first, second, signs):
     it into a block, the first above the second."""
     def fits():
         return signs[first].cell[1] + signs[second].cell[1] <= HEIGHT_LIMIT
-    if half_block(first, signs):
-        return half_block(second, signs) or (below(second, signs) and fits())
-    return above(first, signs) and half_block(second, signs) and fits()
+    if half_block(first, signs) and half_block(second, signs):
+        return True
+    return ((half_block(first, signs) and partner(second, signs))
+            or (partner(first, signs) and half_block(second, signs))) and fits()
 
 
 def shape_blocks(codepoints, start, end, free, signs, bound_start=False):

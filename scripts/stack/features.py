@@ -321,12 +321,10 @@ def _gsub_auto(n, w, auto):
                  starts nothing (rule A5).
      3b. shape   left to right over the signs that no entry took (no
                  inner slot or implied control next to them), a sign stacks
-                 with what comes first (rule A8): a half-block sign with a
-                 half-block sign after it, or with a below sign after it
-                 if the two cells are at most 12 units high together; an
-                 above sign with a half-block sign after it, under the same
-                 limit. The slot between the two becomes a vertical
-                 joiner. One rule per height of the first sign names the
+                 with what comes first (rule A8): two half-block signs, or
+                 a half-block sign and a partner sign in either order if
+                 the two cells are at most 12 units high together. The
+                 slot between the two becomes a vertical joiner. One rule per height of the first sign names the
                  second signs low enough for it. A rule consumes both
                  signs, and a sign is free on its left only after a slot
                  or a word start, so the next block starts after them; a
@@ -428,8 +426,7 @@ def _gsub_auto(n, w, auto):
     signs_table = n.signs
     height = {c: signs_table[c].cell[1] for c in signs}
     half = [c for c in signs if L.half_block(c, signs_table)]
-    above = [c for c in signs if L.above(c, signs_table)]
-    below = [c for c in signs if L.below(c, signs_table)]
+    partners = [c for c in signs if L.partner(c, signs_table)]
     half_cls = w.define("A_HALF", [n.lone(c) for c in half])
     vj = f"auto_to_{control_name(L.VERTICAL_JOINER)}"
     free_right = f"[{auto.slot} {auto.end} {ctrl}]"
@@ -447,7 +444,7 @@ def _gsub_auto(n, w, auto):
         return w.define(f"A_{name}_TO_{most}", found) if found else None
 
     rules = [block(half_cls, half_cls)]  # two half-block signs, the first above the second
-    for name, first, second, members in (("HALF", half, "BELOW", below), ("ABOVE", above, "HALF", half)):
+    for name, first, second, members in (("HALF", half, "PARTNER", partners), ("PARTNER", partners, "HALF", half)):
         for h, first_cls in by_height(name, first):
             second_cls = up_to(second, members, L.HEIGHT_LIMIT - h)
             if second_cls:
