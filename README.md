@@ -4,6 +4,7 @@
 You can test directly in this [web keyboard](https://bastet-app.com/keyboard) 
 
 ![Five words, ḥtp, nfr, ꜥnḫ, snb and rn: in other fonts each is a row of signs; in Thoth each is one stacked group](documentation/image1.png)
+Thoth now also supports new Unicode features like damage and mirror
 <p align="center">
   <img width="875" height="1024" alt="image" src="https://github.com/user-attachments/assets/304e7803-be8e-43c3-89a4-90adf489c75a" />
 </p>
